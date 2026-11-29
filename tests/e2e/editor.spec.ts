@@ -222,6 +222,13 @@ test('opens a saved project and hands timelines to other editors', async ({ page
   await page.locator('label[title="Open a .bumva project"] input').setInputFiles({ name: 'demo.bumva', mimeType: 'application/json', buffer: readFileSync(file.path) });
   await expect.poll(async () => (await project(page)).duration).toBeGreaterThan(11);
 
+  // Opening over existing work asks first; saying no keeps it.
+  await page.evaluate(() => window.bumva.run('project.set', { name: 'Keep me' }));
+  page.once('dialog', (d) => void d.dismiss());
+  await page.locator('label[title="Open a .bumva project"] input').setInputFiles({ name: 'demo.bumva', mimeType: 'application/json', buffer: readFileSync(file.path) });
+  await page.waitForTimeout(500);
+  expect((await project(page)).name).toBe('Keep me');
+
   await page.getByRole('button', { name: 'Export', exact: true }).click();
   for (const name of ['Premiere / Resolve XML', 'Final Cut FCPXML', 'EDL', 'OpenTimelineIO']) {
     const download = page.waitForEvent('download');

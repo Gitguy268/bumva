@@ -57,6 +57,13 @@ export function slice(p: Project, c: Clip, a: number, b: number): Clip {
   part.duration = length;
   part.offset = isTimed(p, c) ? c.offset + Math.round(from * c.speed) : 0;
   part.keyframes = sliceKeyframes(plain(c), from, length);
+  // A cut caption keeps only the words spoken in this part.
+  if (part.type === 'caption' && part.words?.length && part.text && length < c.duration) {
+    part.words = part.words
+      .filter((w) => (w.start + w.end) / 2 >= from && (w.start + w.end) / 2 < from + length)
+      .map((w) => ({ text: w.text, start: Math.max(0, w.start - from), end: Math.min(length, w.end - from) }));
+    part.text.text = part.words.map((w) => w.text).join(' ');
+  }
   if (a > c.start) {
     delete part.transition;
     delete part.animIn;
@@ -101,7 +108,7 @@ export function clearRange(p: Project, track: Track, a: number, b: number, keepI
       out.push(tail);
     }
   }
-  track.clips = out;
+  track.clips = out.filter((c) => !(c.type === 'caption' && c.words && !c.words.length && !c.text?.text));
 }
 
 export interface Range {
@@ -165,11 +172,15 @@ export function speedRange(p: Project, a0: number, b0: number, factor: number): 
       if (c.start >= a && clipEnd(c) <= b) {
         if (isTimed(p, c)) c.speed = (c.speed * c.duration) / Math.max(1, end - start);
         for (const frames of Object.values(c.keyframes)) for (const k of frames!) k.t = Math.round(k.t * ratio);
+        for (const w of c.words ?? []) {
+          w.start = Math.round(w.start * ratio);
+          w.end = Math.round(w.end * ratio);
+        }
       }
       c.start = start;
       c.duration = Math.max(1, end - start);
     }
-    track.clips = track.clips.filter((c) => c.duration > 1);
+    track.clips = track.clips.filter((c) => c.duration > 1 && !(c.type === 'caption' && c.words && !c.words.length && !c.text?.text));
   }
   for (const m of p.markers) m.t = map(m.t);
 }
@@ -215,6 +226,10 @@ export function trimClip(p: Project, id: string, edge: 'in' | 'out', to: number,
   start = Math.max(start, clip.start - back);
   if (!ripple) start = Math.max(start, prev ? clipEnd(prev) : 0);
   const delta = start - clip.start;
+  for (const w of clip.words ?? []) {
+    w.start -= delta;
+    w.end -= delta;
+  }
   if (isTimed(p, clip)) clip.offset = Math.max(0, clip.offset + Math.round(delta * clip.speed));
   for (const frames of Object.values(clip.keyframes)) for (const k of frames!) k.t -= delta;
   clip.duration -= delta;

@@ -259,7 +259,7 @@ export function Timeline() {
             <div className="ruler" style={{ width }} onPointerDown={(e) => { e.stopPropagation(); scrub(e); }}>
               {marks.map((s) => <span key={s} className="mark" style={{ left: s * zoom }}>{clockLabel(s * TICKS)}</span>)}
               {project.markers.map((m) => (
-                <button key={m.id} className="marker" style={{ left: toSec(m.t) * zoom, background: m.color }} title={`${m.label || 'Marker'} — double-click to remove`}
+                <button key={m.id} className="marker" style={{ left: toSec(m.t) * zoom, backgroundColor: m.color }} title={`${m.label || 'Marker'} — double-click to remove`}
                   onPointerDown={(e) => { e.stopPropagation(); player.seek(m.t); }} onDoubleClick={() => run('marker.remove', { markerId: m.id })} />
               ))}
             </div>

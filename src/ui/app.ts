@@ -250,6 +250,8 @@ export async function startOver(): Promise<void> {
 
 export async function openProjectFile(file: Blob): Promise<void> {
   const project = loadProjectData(JSON.parse(await file.text()));
+  const busy = history.project.tracks.some((t) => t.clips.length);
+  if (busy && !confirm(`Open “${project.name}”? It replaces the project you have open. Save that first if you want to keep it.`)) return;
   replaceProject(project);
   await attachStored(project);
   if (get().missing.length) toast('Some media is not on this computer yet. Relink it in the Media panel.');

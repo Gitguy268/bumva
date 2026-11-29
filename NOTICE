@@ -1,0 +1,45 @@
+Bumva
+Copyright (c) 2026 Lucas Van De Weerd
+MIT License (see LICENSE)
+
+Bumva is not affiliated with Canva, Adobe, Blackmagic Design, Apple or any of the
+projects below. Product names are trademarks of their owners.
+
+Libraries in the built app
+--------------------------
+Full texts: third-party-licenses.txt, next to the app.
+
+  Mediabunny            MPL-2.0      reading and writing media, used unmodified
+  React, React DOM      MIT
+  Zustand, Immer        MIT
+  Transformers.js       Apache-2.0
+  ONNX Runtime Web      MIT
+  Inter, Anton, Bebas Neue, Caveat, JetBrains Mono, Playfair Display   OFL-1.1
+
+Speech models are not part of this repository. The app downloads them from Hugging Face
+when you first transcribe: OpenAI's Whisper (https://github.com/openai/whisper), in the
+ONNX conversions published by onnx-community.
+
+Ported logic
+------------
+auto-editor by WyattBlue (Unlicense, https://github.com/WyattBlue/auto-editor):
+the smart cut method (threshold, drop short runs, add margins) is rewritten in
+TypeScript in src/core/smartcut.ts.
+
+Ideas from code that permits reuse
+----------------------------------
+FilmCraft by the ArtCraft team (MIT or Apache-2.0, https://github.com/storytold/filmcraft):
+whole-number timeline ticks, a single command registry for the interface and agents, and
+checking loudness against ffmpeg. No FilmCraft code or branding is included.
+
+Ideas, no code
+--------------
+  LosslessCut by mifi (GPL-2.0, https://github.com/mifi/lossless-cut):
+    cutting and joining by copying packets, and showing where keyframes are.
+  Palmier Pro by Palmier, Inc. (GPL-3.0 up to its last-gpl-source tag,
+    https://github.com/palmier-io/palmier-pro): letting agents edit the timeline over MCP.
+  Concat by jub0t (AGPL-3.0, https://github.com/jub0t/Concat):
+    on-device captions as part of a short-video editing workflow.
+
+Stickers, templates, looks, transitions and sound effects were made for Bumva and are
+covered by its MIT License.

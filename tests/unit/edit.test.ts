@@ -191,6 +191,21 @@ describe('editing commands', () => {
     expect(h.project.tracks.find((t) => t.kind === 'caption')!.clips[0]!.text!.text).toBe('so hello.');
   });
 
+  it('keeps caption words lined up when the video is cut or sped up', () => {
+    const h = setup();
+    h.run('clip.add', { assetId: 'a1', duration: 8 });
+    h.run('asset.setTranscript', { assetId: 'a1', words: ['one', 'two', 'three', 'four'].map((text, i) => ({ text, start: i + 1, end: i + 1.8 })) });
+    h.run('captions.generate');
+    h.run('range.delete', { ranges: [{ start: 2, end: 3 }] });
+    const captions = () => h.project.tracks.find((t) => t.kind === 'caption')!.clips;
+    expect(captions().map((c) => c.text!.text)).toEqual(['one', 'three four']);
+    for (const c of captions()) expect(c.words!.map((w) => w.text).join(' ')).toBe(c.text!.text);
+    expect(toSec(captions()[1]!.words![1]!.start)).toBeCloseTo(1, 5);
+    h.run('range.speed', { ranges: [{ start: 0, end: 7 }], factor: 2 });
+    expect(toSec(captions()[1]!.words![1]!.start)).toBeCloseTo(0.5, 5);
+    checkInvariants(h.project);
+  });
+
   it('survives random edits with the track invariant intact', () => {
     const h = setup();
     let seed = 7;

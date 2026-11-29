@@ -10,7 +10,7 @@ import { sec, toSec } from '../core/time.ts';
 import type { Project } from '../core/types.ts';
 import { exportProject, type ExportOptions } from '../engine/exporter.ts';
 import { applyRanges, findQuiet, transcribeAsset } from './actions.ts';
-import { exec, get, importFile, player, redo, undo, withJob } from './app.ts';
+import { commit, exec, get, importFile, player, redo, undo, withJob } from './app.ts';
 
 export const VERSION = '0.1.0';
 
@@ -48,6 +48,8 @@ export const api = {
   commands: () => describeCommands(),
   /** Run an edit command. Times are in seconds. */
   run: (name: string, params?: unknown) => {
+    // Close any half-finished edit in the interface, or its next step would undo this one.
+    commit();
     if (name === 'undo') return void undo();
     if (name === 'redo') return void redo();
     return exec(name, params);

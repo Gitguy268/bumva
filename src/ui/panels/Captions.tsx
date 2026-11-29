@@ -92,7 +92,7 @@ export function CaptionStylePanel() {
           <button disabled={!cues.length} onClick={() => file('srt')}>Save SRT</button>
           <button disabled={!cues.length} onClick={() => file('vtt')}>Save VTT</button>
         </div>
-        <p className="hint">{cues.length} captions on the timeline. After cutting words, make them again to keep them in step.</p>
+        <p className="hint">{cues.length} captions on the timeline. They are cut along with the video.</p>
       </Section>
       <Section title="Style">
         <Select label="Show" value={style.mode} options={[['line', 'A line, current word lit'], ['word', 'One word at a time']]} onChange={(mode) => once({ mode })} />

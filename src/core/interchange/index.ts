@@ -31,20 +31,20 @@ export function fcp7xml(p: Project): string {
   const f = (t: number) => toFrame(t, r);
   const seen = new Set<string>();
   const file = (a: Asset): string => {
-    if (seen.has(a.id)) return `<file id="${a.id}"/>`;
+    if (seen.has(a.id)) return `<file id="${xml(a.id)}"/>`;
     seen.add(a.id);
-    return `<file id="${a.id}"><name>${xml(a.name)}</name><pathurl>${fileUrl(a.name)}</pathurl>${rate}<duration>${f(a.duration)}</duration><media>${a.hasVideo ? `<video><samplecharacteristics><width>${a.width}</width><height>${a.height}</height></samplecharacteristics></video>` : ''}${a.hasAudio ? '<audio><channelcount>2</channelcount></audio>' : ''}</media></file>`;
+    return `<file id="${xml(a.id)}"><name>${xml(a.name)}</name><pathurl>${fileUrl(a.name)}</pathurl>${rate}<duration>${f(a.duration)}</duration><media>${a.hasVideo ? `<video><samplecharacteristics><width>${a.width}</width><height>${a.height}</height></samplecharacteristics></video>` : ''}${a.hasAudio ? '<audio><channelcount>2</channelcount></audio>' : ''}</media></file>`;
   };
   const item = ({ clip, asset }: Media, kind: string) => {
     const inPoint = f(clip.offset);
     const out = inPoint + f(Math.round(clip.duration * clip.speed));
     const speed = clip.speed === 1 ? '' : `<filter><effect><name>Time Remap</name><effectid>timeremap</effectid><effecttype>motion</effecttype><mediatype>video</mediatype><parameter><parameterid>speed</parameterid><value>${(clip.speed * 100).toFixed(3)}</value></parameter></effect></filter>`;
-    return `<clipitem id="${clip.id}-${kind}"><name>${xml(asset.name)}</name><duration>${f(asset.duration || clip.duration)}</duration>${rate}<start>${f(clip.start)}</start><end>${f(clipEnd(clip))}</end><in>${inPoint}</in><out>${out}</out>${file(asset)}${speed}</clipitem>`;
+    return `<clipitem id="${xml(clip.id)}-${kind}"><name>${xml(asset.name)}</name><duration>${f(asset.duration || clip.duration)}</duration>${rate}<start>${f(clip.start)}</start><end>${f(clipEnd(clip))}</end><in>${inPoint}</in><out>${out}</out>${file(asset)}${speed}</clipitem>`;
   };
   const all = media(p);
   const video = p.tracks.filter((t) => t.kind === 'video').map((t) => `<track>${all.filter((m) => m.track === t && m.asset.hasVideo).map((m) => item(m, 'v')).join('')}</track>`).join('');
   const audio = p.tracks.filter((t) => t.kind !== 'caption').map((t) => all.filter((m) => m.track === t && m.asset.hasAudio && !m.clip.muted)).filter((l) => l.length).map((l) => `<track>${l.map((m) => item(m, 'a')).join('')}</track>`).join('');
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE xmeml>\n<xmeml version="5"><sequence id="${p.id}"><name>${xml(p.name)}</name><duration>${f(projectDuration(p))}</duration>${rate}<media><video><format><samplecharacteristics><width>${p.width}</width><height>${p.height}</height>${rate}</samplecharacteristics></format>${video}</video><audio>${audio}</audio></media></sequence></xmeml>\n`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE xmeml>\n<xmeml version="5"><sequence id="${xml(p.id)}"><name>${xml(p.name)}</name><duration>${f(projectDuration(p))}</duration>${rate}<media><video><format><samplecharacteristics><width>${p.width}</width><height>${p.height}</height>${rate}</samplecharacteristics></format>${video}</video><audio>${audio}</audio></media></sequence></xmeml>\n`;
 }
 
 /** FCPXML 1.9: one gap as the spine, every clip connected to it by lane. */
@@ -53,7 +53,7 @@ export function fcpxml(p: Project): string {
   const total = projectDuration(p);
   const all = media(p);
   const assets = [...new Map(all.map((m) => [m.asset.id, m.asset])).values()];
-  const resources = assets.map((a) => `<asset id="${a.id}" name="${xml(a.name)}" start="0s" duration="${a.duration ? time(a.duration) : '0s'}"${a.hasVideo ? ' hasVideo="1" format="r1"' : ''}${a.hasAudio ? ' hasAudio="1"' : ''}><media-rep kind="original-media" src="${fileUrl(a.name)}"/></asset>`).join('');
+  const resources = assets.map((a) => `<asset id="${xml(a.id)}" name="${xml(a.name)}" start="0s" duration="${a.duration ? time(a.duration) : '0s'}"${a.hasVideo ? ' hasVideo="1" format="r1"' : ''}${a.hasAudio ? ' hasAudio="1"' : ''}><media-rep kind="original-media" src="${fileUrl(a.name)}"/></asset>`).join('');
   let videoLane = 0;
   let audioLane = 0;
   const body = p.tracks.map((track) => {
@@ -63,7 +63,7 @@ export function fcpxml(p: Project): string {
     return list.map(({ clip, asset }) => {
       const retime = clip.speed === 1 ? '' : `<timeMap><timept time="0s" value="0s" interp="linear"/><timept time="${time(clip.duration)}" value="${time(Math.round(clip.duration * clip.speed))}" interp="linear"/></timeMap>`;
       const start = clip.speed === 1 ? clip.offset : Math.round(clip.offset / clip.speed);
-      return `<asset-clip ref="${asset.id}" lane="${lane}" name="${xml(asset.name)}" offset="${time(clip.start)}" start="${time(start)}" duration="${time(clip.duration)}">${retime}</asset-clip>`;
+      return `<asset-clip ref="${xml(asset.id)}" lane="${lane}" name="${xml(asset.name)}" offset="${time(clip.start)}" start="${time(start)}" duration="${time(clip.duration)}">${retime}</asset-clip>`;
     }).join('');
   }).join('');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE fcpxml>\n<fcpxml version="1.9"><resources><format id="r1" frameDuration="${p.fps.den}/${p.fps.num}s" width="${p.width}" height="${p.height}"/>${resources}</resources><library><event name="Bumva"><project name="${xml(p.name)}"><sequence format="r1" duration="${time(total)}" tcStart="0s"><spine><gap name="Gap" offset="0s" start="0s" duration="${time(total)}">${body}</gap></spine></sequence></project></event></library></fcpxml>\n`;

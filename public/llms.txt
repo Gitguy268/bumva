@@ -1,0 +1,9 @@
+# Bumva
+
+> Free, open source video and audio editor that runs in the browser. Files stay on the user's computer.
+
+- App: https://gitguy268.github.io/bumva/
+- Source and documentation: https://github.com/Gitguy268/bumva
+- Scripting: the page exposes `window.bumva` (`commands()`, `run(name, params)`, `getProject()`, `export()`). Times are seconds.
+- Agents: `mcp/server.mjs` in the repository is an MCP server that edits a project open in the browser.
+- Licence: MIT
