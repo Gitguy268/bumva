@@ -90,7 +90,7 @@ function AgentDialog() {
     <Modal title="Agent control">
       <p>Let an MCP client such as Claude Code edit this project. Nothing outside this computer can connect, and it stays off until you press Connect.</p>
       <ol>
-        <li>In the Bumva folder, register the bridge with your agent:
+        <li>In a clone of the Bumva repository, run <code>npm ci</code>, then register the bridge with your agent:
           <pre>claude mcp add bumva -- node /path/to/bumva/mcp/server.mjs --media ~/Videos</pre>
         </li>
         <li>Get the pairing token: <pre>node mcp/server.mjs --show-token</pre></li>

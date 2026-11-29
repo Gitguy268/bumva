@@ -8,6 +8,7 @@ import { WebSocketServer } from 'ws';
 
 export const DEFAULT_ORIGINS = [
   'http://localhost:8720', 'http://127.0.0.1:8720', 'http://localhost:8722', 'http://127.0.0.1:8722',
+  'http://127.0.0.1:39507', // the offline zip from the releases page
   'https://gitguy268.github.io', 'https://bumva.vercel.app',
 ];
 

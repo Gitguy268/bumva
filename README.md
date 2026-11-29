@@ -4,6 +4,7 @@
 
 <p align="center">
   <a href="https://gitguy268.github.io/bumva/">Open Bumva</a> ·
+  <a href="https://bumva.vercel.app">Mirror</a> ·
   <a href="#what-it-does">Features</a> ·
   <a href="#install">Install</a> ·
   <a href="#agents-and-scripts">Agents</a> ·
@@ -55,7 +56,11 @@ Imports MP4, MOV, WebM, MKV, MP3, WAV, OGG, FLAC and common image formats, if yo
 
 ## Install
 
-You can just use [the hosted version](https://gitguy268.github.io/bumva/). To run it on your own computer you need [Node.js](https://nodejs.org) 22 or newer.
+You can just use [the hosted version](https://gitguy268.github.io/bumva/) (or [the mirror on Vercel](https://bumva.vercel.app)).
+
+For an offline copy without building anything, download `bumva-web.zip` from the [latest release](https://github.com/Gitguy268/bumva/releases/tag/latest), unzip it and run `start.command`, `start.sh` or `start.bat`. It needs Python 3 and opens http://127.0.0.1:39507/bumva/.
+
+To run it from source you need [Node.js](https://nodejs.org) 22 or newer.
 
 ```sh
 git clone https://github.com/Gitguy268/bumva.git
