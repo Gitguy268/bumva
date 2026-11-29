@@ -54,6 +54,8 @@ export class Renderer {
   private stamp = 0;
   /** Assets that could not be drawn in the last frame. */
   missing = new Set<string>();
+  /** Where each clip landed in the last frame (project pixels), bottom to top. */
+  boxes = new Map<string, { cx: number; cy: number; width: number; height: number; rotation: number }>();
 
   constructor(canvas: HTMLCanvasElement | OffscreenCanvas) {
     this.compositor = new Compositor(canvas);
@@ -109,7 +111,7 @@ export class Renderer {
     }
     const scale = transform.scale * anim.scale;
     const captionY = clip.type === 'caption' ? (p.captionStyle.position - 0.5) * p.height : 0;
-    return {
+    const draw: DrawLayer = {
       source: image, cacheKey, sourceWidth: sw, sourceHeight: sh,
       cx: p.width / 2 + transform.x + anim.dx, cy: p.height / 2 + transform.y + captionY + anim.dy,
       width: width * scale, height: height * scale,
@@ -119,12 +121,15 @@ export class Renderer {
       color: anim.blur > 0 ? { ...resolveColor(clip, layer.clipTime), blur: anim.blur } : resolveColor(clip, layer.clipTime),
       chroma: clip.chroma, lut: clip.color.lut ? p.luts[clip.color.lut] : undefined,
     };
+    this.boxes.set(clip.id, { cx: draw.cx, cy: draw.cy, width: draw.width, height: draw.height, rotation: draw.rotation });
+    return draw;
   }
 
   /** Render the frame at `ticks` into a canvas of the given pixel size. */
   async render(p: Project, ticks: number, width: number, height: number): Promise<void> {
     this.stamp++;
     this.missing.clear();
+    this.boxes.clear();
     const release: (() => void)[] = [];
     const items = sceneAt(p, ticks);
     // Decode everything first so the GPU work happens in one go.

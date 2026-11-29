@@ -44,6 +44,10 @@ export class Player {
     void this.refresh();
   }
 
+  get boxes() {
+    return this.renderer?.boxes ?? new Map<string, never>();
+  }
+
   get levels(): Record<string, number> {
     return this.mixer.levels;
   }
