@@ -6,6 +6,8 @@ Steps: 1 core, 2 engine and editor, 3 smart cutting, 4 design, 5 colour and audi
 ## Done
 
 - Step 1: time, project model, edit operations, commands, undo, design catalog, transcript mapping. `npm test` passes.
+- Steps 2-6 code: engine, UI (6 workspaces), smart cut, lossless, design, colour, audio, captions worker, window.bumva. Build and typecheck pass; browser smoke test passes (import, play, smart cut, MP4/WebM/WAV export).
+- Next: verify lossless + captions, MCP bridge (mcp/server.mjs), e2e tests, repo files, publish.
 
 ## Notes
 
