@@ -168,6 +168,8 @@ On an Apple M4 with 16 GB, in Chromium: a 2 minute 1080p30 clip with a title exp
 | Colour tools, LUTs, green screen, blending, audio effects | Browser tests reading pixels and levels |
 | Captions | By hand, on speech made with the macOS `say` voice |
 | MCP bridge | By hand with the MCP SDK client; wrong token, wrong origin and path escapes in unit tests |
+| Browsers | Chromium in CI (Linux) and on macOS; Brave 157 and Edge 158 on macOS opened MP4, MOV, MKV, WebM, MP3, FLAC, OGG, WAV and PNG files, ran smart cut and exported MP4 |
+| Agent bridge from the hosted site | Chromium and Brave connect once localhost access is allowed, and are refused before |
 
 | Not tested | |
 |---|---|
