@@ -289,8 +289,12 @@ kbd { font-family: 'JetBrains Mono', monospace; font-size: 11px; }
   .center { order: -1; height: 46vh; }
   .left, .right { max-height: 60vh; border: 0; border-top: 1px solid var(--line); }
   .resizer { display: none; }
+  .app > * { min-width: 0; }
   .topbar { flex-wrap: wrap; overflow: visible; }
-  .workspaces, .actions { overflow-x: auto; max-width: 100%; margin: 0; }
+  .workspaces { overflow-x: auto; min-width: 0; max-width: 100%; margin: 0; }
+  .actions { flex-wrap: wrap; min-width: 0; }
+  .transport { flex-wrap: wrap; justify-content: center; }
+  .transport .buttons { max-width: 100%; overflow-x: auto; }
   .track-head { width: 150px; }
   .scopes canvas { height: 60px; }
 }
