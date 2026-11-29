@@ -1,1 +1,1 @@
-{ "name": "sharp", "version": "0.0.0-stub", "description": "Empty stand-in: Bumva runs transformers.js only in the browser, and the real sharp brings LGPL binaries.", "license": "MIT", "main": "index.js" }
+{ "name": "sharp", "version": "99.0.0-bumva-stub", "description": "Empty stand-in: Bumva runs transformers.js only in the browser, and the real sharp brings LGPL binaries.", "license": "MIT", "main": "index.js" }
