@@ -156,7 +156,7 @@ command('track.set', 'Change track settings', shape({
 });
 
 command('track.setEffects', 'Replace the audio effects on a track', shape({
-  trackId: str('Track id'), effects: { type: 'array', items: shape({ type: str('Effect', ['eq', 'compressor', 'limiter', 'reverb', 'delay', 'gate']), enabled: bool('On'), params: obj('Parameters') }, ['type']) },
+  trackId: str('Track id'), effects: { type: 'array', items: shape({ type: str('Effect', ['eq', 'compressor', 'limiter', 'reverb', 'delay', 'gate', 'declick']), enabled: bool('On'), params: obj('Parameters') }, ['type']) },
 }, ['trackId', 'effects']), (p, a) => {
   edit.mustTrack(p, a.trackId).effects = (a.effects as Partial<AudioEffect>[]).map((e) => {
     const base = defaultEffect(e.type!);

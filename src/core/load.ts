@@ -77,7 +77,7 @@ export function loadProjectData(value: unknown): Project {
     const kind = ['video', 'audio', 'caption'].includes(raw.kind) ? (raw.kind as Track['kind']) : 'video';
     const track = like(newTrack(kind, 'Track'), raw);
     track.kind = kind;
-    track.effects = list(raw.effects).filter((e) => ['eq', 'compressor', 'limiter', 'reverb', 'delay', 'gate'].includes(e.type)).map((e) => like(defaultEffect(e.type), e));
+    track.effects = list(raw.effects).filter((e) => ['eq', 'compressor', 'limiter', 'reverb', 'delay', 'gate', 'declick'].includes(e.type)).map((e) => like(defaultEffect(e.type), e));
     track.clips = list(raw.clips).map(clip).filter((c): c is Clip => c !== null);
     sortTrack(track);
     // Drop anything that would overlap.

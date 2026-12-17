@@ -1,5 +1,6 @@
 /** Small sample-by-sample processors. Stereo, in place, state kept between blocks. */
 import type { AudioEffect } from '../types.ts';
+import { Declick } from './declick.ts';
 
 export type Stereo = [Float32Array, Float32Array];
 
@@ -186,5 +187,6 @@ export function makeEffect(effect: AudioEffect, rate: number): Processor[] {
     }
     case 'reverb': return [new Reverb(rate, p.size!, p.mix!)];
     case 'delay': return [new Delay(rate, p.time!, Math.min(0.9, p.feedback!), p.mix!)];
+    case 'declick': return [new Declick(rate)];
   }
 }

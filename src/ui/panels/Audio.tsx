@@ -14,9 +14,10 @@ const PARAMS: Record<AudioEffect['type'], [key: string, label: string, min: numb
   gate: [['threshold', 'Threshold dB', -80, -10, 1], ['release', 'Release ms', 10, 600, 10]],
   reverb: [['size', 'Room size', 0, 1, 0.01], ['mix', 'Mix', 0, 1, 0.01]],
   delay: [['time', 'Time s', 0.02, 2, 0.01], ['feedback', 'Feedback', 0, 0.9, 0.01], ['mix', 'Mix', 0, 1, 0.01]],
+  declick: [],
 };
 
-const NAMES: Record<AudioEffect['type'], string> = { eq: 'Equaliser', compressor: 'Compressor', limiter: 'Limiter', gate: 'Noise gate', reverb: 'Reverb', delay: 'Echo' };
+const NAMES: Record<AudioEffect['type'], string> = { eq: 'Equaliser', compressor: 'Compressor', limiter: 'Limiter', gate: 'Noise gate', reverb: 'Reverb', delay: 'Echo', declick: 'Clean vinyl/tape' };
 
 function Meter({ trackId }: { trackId: string }) {
   const bar = useRef<HTMLElement>(null);
