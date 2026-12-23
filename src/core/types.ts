@@ -181,7 +181,7 @@ export interface Clip {
 export type TrackKind = 'video' | 'audio' | 'caption';
 
 export interface AudioEffect {
-  type: 'eq' | 'compressor' | 'limiter' | 'reverb' | 'delay' | 'gate';
+  type: 'eq' | 'compressor' | 'limiter' | 'reverb' | 'delay' | 'gate' | 'declick';
   enabled: boolean;
   params: Record<string, number>;
 }

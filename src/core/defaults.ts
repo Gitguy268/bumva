@@ -46,6 +46,7 @@ export function defaultEffect(type: AudioEffect['type']): AudioEffect {
     reverb: { size: 0.5, mix: 0.2 },
     delay: { time: 0.3, feedback: 0.35, mix: 0.25 },
     gate: { threshold: -45, release: 120 },
+    declick: {},
   };
   return { type, enabled: true, params: { ...params[type] } };
 }

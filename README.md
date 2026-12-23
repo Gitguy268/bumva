@@ -38,7 +38,7 @@ I wanted the friendly parts of Canva, the colour and sound tools of DaVinci Reso
 | Edit | Multi-track timeline with split, trim, ripple, roll, slip, slide, snapping, markers, keyframes, speed from 0.1× to 16× and 300 steps of undo |
 | Cut | Find silence or still picture, preview it on the timeline, then cut it or play it faster. Cut and join without re-encoding. Export the timeline to Premiere, Resolve, Final Cut, EDL or OpenTimelineIO |
 | Colour | Exposure to tint, lift, gamma and gain wheels, curves, `.cube` LUTs, 8 looks, green screen, blend modes, histogram, waveform and vectorscope |
-| Audio | Track mixer, EQ, compressor, limiter, gate, reverb, echo, noise reduction, fades, keyframed volume, loudness measuring and normalising (ITU-R BS.1770) |
+| Audio | Track mixer, EQ, compressor, limiter, gate, reverb, echo, noise reduction, clean vinyl/tape (LvW-DeCrackle), fades, keyframed volume, loudness measuring and normalising (ITU-R BS.1770) |
 | Captions | Speech to text in the browser, word highlighting, cut video by deleting words, remove filler words, SRT and VTT in and out |
 
 Imports MP4, MOV, WebM, MKV, MP3, WAV, OGG, FLAC and common image formats, if your browser can decode the codec inside. Exports MP4 (H.264 and AAC), WebM (VP9 and Opus) or WAV, depending on the encoders your browser has. The export dialog says which before you start.
