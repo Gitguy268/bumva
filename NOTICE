@@ -14,6 +14,7 @@ Full texts: third-party-licenses.txt, next to the app.
   Zustand, Immer        MIT
   Transformers.js       Apache-2.0
   ONNX Runtime Web      MIT
+  YuNet                 MIT          face detection model by Shiqi Yu, for Blur faces
   Inter, Anton, Bebas Neue, Caveat, JetBrains Mono, Playfair Display   OFL-1.1
 
 Speech models are not part of this repository. The app downloads them from Hugging Face
@@ -28,6 +29,9 @@ TypeScript in src/core/smartcut.ts.
 
 Ideas from code that permits reuse
 ----------------------------------
+UniFace by Yakhyokhuja Valikhujaev (MIT, https://github.com/yakhyo/uniface): at most 8
+blocks across a hidden face. No code is included.
+
 FilmCraft by the ArtCraft team (MIT or Apache-2.0, https://github.com/storytold/filmcraft):
 whole-number timeline ticks, a single command registry for the interface and agents, and
 checking loudness against ffmpeg. No FilmCraft code or branding is included.

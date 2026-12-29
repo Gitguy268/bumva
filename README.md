@@ -40,6 +40,7 @@ I wanted the friendly parts of Canva, the colour and sound tools of DaVinci Reso
 | Colour | Exposure to tint, lift, gamma and gain wheels, curves, `.cube` LUTs, 8 looks, green screen, blend modes, histogram, waveform and vectorscope |
 | Audio | Track mixer, EQ, compressor, limiter, gate, reverb, echo, noise reduction, clean vinyl/tape (LvW-DeCrackle), fades, keyframed volume, loudness measuring and normalising (ITU-R BS.1770) |
 | Captions | Speech to text in the browser, word highlighting, cut video by deleting words, remove filler words, SRT and VTT in and out |
+| Any | Blur faces: finds the faces in a clip on your computer, follows them and pixelates them in the preview and the export |
 
 Imports MP4, MOV, WebM, MKV, MP3, WAV, OGG, FLAC and common image formats, if your browser can decode the codec inside. Exports MP4 (H.264 and AAC), WebM (VP9 and Opus) or WAV, depending on the encoders your browser has. The export dialog says which before you start.
 
@@ -151,6 +152,7 @@ On an Apple M4 with 16 GB, in Chromium: a 2 minute 1080p30 clip with a title exp
 
 ## Limits
 
+- Blur faces can miss a face, mostly small, turned or covered ones. Watch the whole result before you share it. Lossless cut refuses media with blurred faces, and timelines for other editors point to the original file.
 - Not here yet: multicam, plugins, motion tracking, stabilisation, background removal, voice isolation, text to speech, real-time collaboration, a stock library, MP3 export, and opening `.prproj` or `.drp` files.
 - Made for Chrome, Edge and Brave. Firefox and Safari are not tested and may lack codecs.
 - Speeding up a clip changes the pitch of its sound.

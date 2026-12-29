@@ -2,6 +2,7 @@ import { ANIMATIONS_IN, ANIMATIONS_LOOP, ANIMATIONS_OUT, ASPECTS, FONTS, STICKER
 import { valueAt } from '../core/keyframes.ts';
 import { RATES, fpsValue, toSec } from '../core/time.ts';
 import type { BlendMode, Clip, Param, Project } from '../core/types.ts';
+import { blurFaces } from './actions.ts';
 import { commit, exec, live, run, useSelected, useUI } from './app.ts';
 import { Color, Empty, Section, Select, Slider, Toggle } from './controls.tsx';
 import { setParam } from './Viewer.tsx';
@@ -193,6 +194,15 @@ export function Inspector() {
               <Slider label="Spill removal" min={0} max={1} reset={0.5} value={clip.chroma.spill} onChange={(v) => patch(clip, { chroma: { spill: v } })} />
             </>
           )}
+        </Section>
+      )}
+
+      {visual && clip.type === 'media' && (
+        <Section title="Faces" open={clip.faceBlur}>
+          <Toggle label="Blur faces" value={clip.faceBlur} onChange={(v) => (v ? void blurFaces(clip.id) : once(clip, { faceBlur: false }))} />
+          {clip.faceBlur && !asset?.faces
+            ? <button onClick={() => void blurFaces(clip.id)}>Find the faces in the new file</button>
+            : <p className="hint">Found on this computer. Watch the result before you share it: a face can be missed. Timelines for other editors still point to the original file.</p>}
         </Section>
       )}
 

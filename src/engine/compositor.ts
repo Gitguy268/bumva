@@ -1,6 +1,7 @@
 /** WebGL2 compositor: layers are graded into a buffer, then blended down. */
 import { curveTable, wheelRgb } from '../core/scene.ts';
 import { lutBytes } from '../core/lut.ts';
+import type { FaceBox } from '../core/faces.ts';
 import type { BlendMode, ChromaKey, Clip, ColorSettings, Lut } from '../core/types.ts';
 import { TRANSITIONS } from '../core/design.ts';
 import { COMPOSITE_FS, COPY_FS, FULL_VS, LAYER_FS, QUAD_VS, TRANSITION_FS } from './shaders.ts';
@@ -25,6 +26,8 @@ export interface DrawLayer {
   wipe: number;
   color: ColorSettings;
   chroma?: ChromaKey;
+  /** Pixelated, at most MAX_FACES. */
+  faces: FaceBox[];
   lut?: Lut;
 }
 
@@ -233,6 +236,9 @@ export class Compositor {
     gl.uniform3fv(u('uLift'), wheelRgb(c.lift));
     gl.uniform3fv(u('uGamma'), wheelRgb(c.gamma));
     gl.uniform3fv(u('uGain'), wheelRgb(c.gain));
+    gl.uniform1i(u('uFaceCount'), layer.faces.length);
+    // Centre and radius of an ellipse with room for hair, chin and ears.
+    if (layer.faces.length) gl.uniform4fv(u('uFaces'), layer.faces.flatMap(([x, y, width, height]) => [x + width / 2, y + height / 2, width * 0.7, height * 0.7]));
     gl.uniform1i(u('uUseKey'), layer.chroma ? 1 : 0);
     if (layer.chroma) {
       gl.uniform3fv(u('uKeyColor'), hexRgb(layer.chroma.color));

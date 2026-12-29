@@ -93,6 +93,8 @@ function Lossless() {
     const a = project.assets[c.assetId!]!;
     const media = getMedia(a.id);
     if (!media) throw new Error(`${a.name} is missing. Relink it first.`);
+    // Copied packets are the original picture, with every face in it.
+    if (project.tracks.some((t) => t.clips.some((o) => o.assetId === a.id && o.faceBlur))) throw new Error(`${a.name} has blurred faces, and a lossless cut would show them. Use Export instead.`);
     const start = toSec(c.offset);
     return { file: media.file, name: a.name, start, end: start + toSec(c.duration * c.speed) };
   };

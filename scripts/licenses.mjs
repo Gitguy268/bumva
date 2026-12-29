@@ -17,5 +17,6 @@ for (const name of SHIPPED) {
   const text = file ? readFileSync(`${dir}/${file}`, 'utf8').trim() : `Licensed under ${pkg.license}. See ${repo}`;
   parts.push(`${'='.repeat(78)}\n${name} ${pkg.version} (${pkg.license})\n${repo}\n\n${text}\n`);
 }
+parts.push(`${'='.repeat(78)}\n${readFileSync('src/ai/YUNET-LICENSE.txt', 'utf8').trim()}\n`);
 writeFileSync('public/third-party-licenses.txt', parts.join('\n'));
 console.log(`wrote public/third-party-licenses.txt (${parts.length - 1} entries)`);

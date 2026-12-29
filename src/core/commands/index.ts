@@ -136,6 +136,19 @@ command('asset.setTranscript', 'Set word timings (seconds of source time) for me
   asset.transcript = (a.words as Word[]).map((w) => ({ text: w.text, start: sec(w.start), end: sec(w.end) }));
 });
 
+command('asset.setFaces', 'Set where faces are in media: boxes of [left, top, width, height] as fractions of the picture, by source time in seconds. Leave frames out to forget them', shape({
+  assetId: str('Asset id'), frames: { type: 'array', items: shape({ t: num('Source time'), boxes: { type: 'array', items: { type: 'array', items: num('Fraction') } } }, ['t', 'boxes']) },
+}, ['assetId']), (p, a) => {
+  const asset = p.assets[a.assetId];
+  if (!asset) throw new Error('No such asset');
+  if (!a.frames) {
+    delete asset.faces;
+    return;
+  }
+  if (a.frames.some((f: P) => f.boxes.some((b: unknown[]) => b.length !== 4))) throw new Error('A box is [left, top, width, height]');
+  asset.faces = a.frames.map((f: P) => ({ t: sec(f.t), boxes: f.boxes })).sort((x: P, y: P) => x.t - y.t);
+});
+
 command('track.add', 'Add a track', shape({ kind: str('Kind', ['video', 'audio', 'caption']), name: str('Name') }, ['kind']), (p, a) => {
   const track = newTrack(a.kind, a.name ?? `${a.kind} ${p.tracks.filter((t) => t.kind === a.kind).length + 1}`);
   p.tracks.push(track);
@@ -289,7 +302,7 @@ command('clip.duplicate', 'Copy a clip to the next free spot on its track', shap
   return copy.id;
 });
 
-const SETTABLE = ['name', 'transform', 'fit', 'flipH', 'flipV', 'blend', 'crop', 'color', 'chroma', 'text', 'shape', 'sticker', 'solid', 'animIn', 'animOut', 'animLoop', 'volume', 'pan', 'fadeIn', 'fadeOut', 'muted', 'denoise'];
+const SETTABLE = ['name', 'transform', 'fit', 'flipH', 'flipV', 'blend', 'crop', 'color', 'chroma', 'faceBlur', 'text', 'shape', 'sticker', 'solid', 'animIn', 'animOut', 'animLoop', 'volume', 'pan', 'fadeIn', 'fadeOut', 'muted', 'denoise'];
 
 command('clip.set', `Change clip properties. Fields: ${SETTABLE.join(', ')}. fadeIn, fadeOut and animation durations are seconds; null removes chroma or an animation`, shape({
   clipId: str('Clip id'), patch: obj('Fields to change'),
@@ -305,6 +318,8 @@ command('clip.set', `Change clip properties. Fields: ${SETTABLE.join(', ')}. fad
     patch[key] = { id: value.id, duration: sec(value.duration ?? (key === 'animLoop' ? 2 : 0.5)) };
   }
   if (patch.chroma && !clip.chroma) clip.chroma = { color: '#00ff00', similarity: 0.35, smoothness: 0.1, spill: 0.5 };
+  if (patch.faceBlur === null) patch.faceBlur = false;
+  if (patch.faceBlur && !(clip.assetId && p.assets[clip.assetId]?.faces)) throw new Error('Find the faces in this media first');
   checkShape(clip, patch, 'patch');
   merge(clip, patch);
 });

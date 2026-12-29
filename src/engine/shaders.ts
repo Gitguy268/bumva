@@ -1,5 +1,6 @@
 /** GLSL for the compositor. */
 import { TRANSITIONS } from '../core/design.ts';
+import { MAX_FACES } from '../core/faces.ts';
 
 export const QUAD_VS = `#version 300 es
 in vec2 a;
@@ -33,10 +34,24 @@ uniform float uOpacity, uWipe, uExposure, uContrast, uSaturation, uTemperature, 
 uniform vec3 uLift, uGamma, uGain, uKeyColor;
 uniform vec3 uKey;           // similarity, smoothness, spill
 uniform bool uUseKey, uUseCurves, uUseLut;
+uniform int uFaceCount;
+uniform vec4 uFaces[${MAX_FACES}];     // centre, radius
 
 const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
 
+// Every read goes through here, so blur and sharpen never see an unhidden face.
 vec4 fetch(vec2 uv) {
+  for (int i = 0; i < uFaceCount; i++) {
+    vec2 centre = uFaces[i].xy, radius = uFaces[i].zw, d = (uv - centre) / radius;
+    if (dot(d, d) >= 1.0) continue;
+    // 8 blocks across: recognition still matches faces shown in more (UniFace).
+    vec2 px = radius / uTexel;
+    vec2 cell = max(px.x, px.y) / 4.0 * uTexel;
+    vec2 corner = centre + floor((uv - centre) / cell) * cell;
+    vec4 sum = vec4(0);
+    for (int k = 0; k < 16; k++) sum += texture(uTex, corner + (vec2(k % 4, k / 4) + 0.5) / 4.0 * cell);
+    return sum / 16.0;
+  }
   return texture(uTex, uv);
 }
 

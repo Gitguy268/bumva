@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Blur faces: finds the faces in a clip on your computer and pixelates them in the preview and the export. Lossless cut refuses media with blurred faces
+
 ## 0.1.0
 
 First version.

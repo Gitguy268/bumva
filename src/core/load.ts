@@ -2,6 +2,7 @@
 import { defaultColor, defaultEffect, defaultText, newClip, newProject, newTrack } from './defaults.ts';
 import { defaultShape } from './design.ts';
 import { sortTrack } from './edit.ts';
+import type { FaceBox } from './faces.ts';
 import { uid } from './id.ts';
 import type { Asset, Clip, Project, Track } from './types.ts';
 
@@ -68,6 +69,12 @@ export function loadProjectData(value: unknown): Project {
       const asset: Asset = like({ id, kind: raw.kind, name: 'media', duration: 0, width: 0, height: 0, fps: 0, hasVideo: false, hasAudio: false, size: 0, mime: '' } as Asset, raw);
       asset.id = id;
       if (Array.isArray(raw.transcript)) asset.transcript = list(raw.transcript).map((w) => like({ text: '', start: 0, end: 0 }, w));
+      if (Array.isArray(raw.faces)) {
+        asset.faces = list(raw.faces).map((f) => ({
+          t: num(f.t, 0),
+          boxes: (Array.isArray(f.boxes) ? f.boxes : []).filter((b: unknown): b is FaceBox => Array.isArray(b) && b.length === 4 && b.every((v) => Number.isFinite(v))),
+        })).sort((a, b) => a.t - b.t);
+      }
       if (typeof raw.videoCodec === 'string') asset.videoCodec = raw.videoCodec;
       if (typeof raw.audioCodec === 'string') asset.audioCodec = raw.audioCodec;
       out.assets[id] = asset;
