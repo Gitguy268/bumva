@@ -223,7 +223,9 @@ export async function attachStored(project: Project): Promise<void> {
 
 export async function relink(assetId: string, file: File): Promise<void> {
   try {
-    await openMedia(file, file.name, assetId);
+    const found = await openMedia(file, file.name, assetId);
+    // Face positions belong to the old file; without them the whole picture is hidden until they are found again.
+    if (found.size !== get().project.assets[assetId]?.size) exec('asset.setFaces', { assetId });
     await keepFile(assetId, file);
     set({ missing: get().missing.filter((id) => id !== assetId) });
     toast(`Relinked ${file.name}`);

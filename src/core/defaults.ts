@@ -25,7 +25,7 @@ export function newClip(partial: Partial<Clip> & Pick<Clip, 'type' | 'start' | '
     transform: { x: 0, y: 0, scale: 1, rotation: 0, opacity: 1 },
     fit: 'contain', flipH: false, flipV: false, blend: 'normal',
     crop: { left: 0, top: 0, right: 0, bottom: 0 },
-    keyframes: {}, color: defaultColor(),
+    keyframes: {}, color: defaultColor(), faceBlur: false,
     volume: 0, pan: 0, fadeIn: 0, fadeOut: 0, muted: false, denoise: 0,
     ...partial,
   };

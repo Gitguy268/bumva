@@ -6,8 +6,9 @@ import { pcm16, wavHeader } from '../core/audio/wav.ts';
 import { findClip, projectDuration, type Range } from '../core/edit.ts';
 import { quietRanges, toTimeline, type CutOptions } from '../core/smartcut.ts';
 import { TICKS, fpsValue, toSec } from '../core/time.ts';
+import { findFaces } from '../ai/faces.ts';
 import { transcribe } from '../ai/transcribe.ts';
-import { analyse, pcm, speechAudio } from '../engine/media.ts';
+import { analyse, getMedia, pcm, speechAudio } from '../engine/media.ts';
 import { exportProject, type ExportOptions } from '../engine/exporter.ts';
 import { download, exec, get, importFile, run, toast, withJob } from './app.ts';
 
@@ -40,6 +41,23 @@ export async function transcribeAsset(assetId: string, model: string, language: 
   const words = await transcribe({ audio, model, language }, (label, f) => report(f, label), signal);
   exec('asset.setTranscript', { assetId, words });
   return words.length;
+}
+
+/** Find the faces in a clip's media, unless that is done already, and hide them in this clip. */
+export async function blurFaces(clipId: string): Promise<void> {
+  const assetId = findClip(get().project, clipId)?.clip.assetId;
+  if (!assetId) return;
+  await withJob('Finding faces', async (report, signal) => {
+    if (!get().project.assets[assetId]?.faces) {
+      const media = getMedia(assetId);
+      if (!media) throw new Error('The media file is missing. Relink it first.');
+      const frames = await findFaces({ file: media.file, image: Boolean(media.image) }, (f) => report(f), signal);
+      if (!frames.some((f) => f.boxes.length)) throw new Error('No faces found, so nothing is blurred');
+      exec('asset.setFaces', { assetId, frames });
+    }
+    run('clip.set', { clipId, patch: { faceBlur: true } });
+    toast('Faces are blurred. Watch the whole clip before you share it: a face can be missed.');
+  });
 }
 
 export async function addSound(name: Sfx): Promise<void> {

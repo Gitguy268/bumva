@@ -1,7 +1,8 @@
 /** Draws one timeline frame. Used by both preview and export, each with its own instance. */
 import { VideoSampleSink, type VideoSample } from 'mediabunny';
+import { facesAt, type FaceBox } from '../core/faces.ts';
 import { resolveColor, sceneAt, type Layer } from '../core/scene.ts';
-import { TICKS } from '../core/time.ts';
+import { TICKS, sec } from '../core/time.ts';
 import type { Project } from '../core/types.ts';
 import { Compositor, type DrawLayer } from './compositor.ts';
 import { frameImage, getMedia, type Media } from './media.ts';
@@ -62,7 +63,7 @@ export class Renderer {
   }
 
   private async source(media: Media, key: string, time: number) {
-    if (media.image) return { image: media.image, width: media.image.width, height: media.image.height, cacheKey: `img:${media.id}`, close: () => {} };
+    if (media.image) return { image: media.image, width: media.image.width, height: media.image.height, time: 0, cacheKey: `img:${media.id}`, close: () => {} };
     if (!media.video) return null;
     let cursor = this.cursors.get(key);
     if (!cursor) {
@@ -71,7 +72,7 @@ export class Renderer {
     }
     cursor.used = this.stamp;
     const sample = await cursor.at(time);
-    return sample ? { ...frameImage(sample), cacheKey: undefined } : null;
+    return sample ? { ...frameImage(sample), time: sample.timestamp, cacheKey: undefined } : null;
   }
 
   private async prepare(p: Project, layer: Layer, release: (() => void)[]): Promise<DrawLayer | null> {
@@ -82,6 +83,7 @@ export class Renderer {
     let sh: number;
     let width: number;
     let height: number;
+    let faces: FaceBox[] = [];
     if (clip.type === 'media') {
       const media = clip.assetId ? getMedia(clip.assetId) : undefined;
       if (!media) {
@@ -94,6 +96,8 @@ export class Renderer {
       release.push(got.close);
       image = got.image;
       cacheKey = got.cacheKey;
+      // The time of the frame itself: a slow source still shows an older one.
+      if (clip.faceBlur) faces = facesAt(p.assets[clip.assetId!]?.faces, sec(got.time));
       sw = got.width;
       sh = got.height;
       const k = clip.fit === 'cover' ? Math.max(p.width / sw, p.height / sh) : Math.min(p.width / sw, p.height / sh);
@@ -119,7 +123,7 @@ export class Renderer {
       opacity: Math.max(0, Math.min(1, transform.opacity * anim.opacity)),
       flipH: clip.flipH, flipV: clip.flipV, crop: clip.crop, wipe: anim.wipe,
       color: anim.blur > 0 ? { ...resolveColor(clip, layer.clipTime), blur: anim.blur } : resolveColor(clip, layer.clipTime),
-      chroma: clip.chroma, lut: clip.color.lut ? p.luts[clip.color.lut] : undefined,
+      faces, chroma: clip.chroma, lut: clip.color.lut ? p.luts[clip.color.lut] : undefined,
     };
     this.boxes.set(clip.id, { cx: draw.cx, cy: draw.cy, width: draw.width, height: draw.height, rotation: draw.rotation });
     return draw;

@@ -1,3 +1,4 @@
+import type { FaceSample } from './faces.ts';
 import type { Rate } from './time.ts';
 
 export type AssetKind = 'video' | 'audio' | 'image';
@@ -25,6 +26,8 @@ export interface Asset {
   videoCodec?: string;
   audioCodec?: string;
   transcript?: Word[];
+  /** Set once the faces have been searched for, also when there are none. */
+  faces?: FaceSample[];
 }
 
 export type Ease = 'linear' | 'hold' | 'ease-in' | 'ease-out' | 'ease';
@@ -158,6 +161,8 @@ export interface Clip {
   keyframes: Partial<Record<Param, Keyframe[]>>;
   color: ColorSettings;
   chroma?: ChromaKey;
+  /** Pixelate the faces in `Asset.faces`. */
+  faceBlur: boolean;
   text?: TextSpec;
   shape?: ShapeSpec;
   sticker?: { id: string; color: string; size: number };

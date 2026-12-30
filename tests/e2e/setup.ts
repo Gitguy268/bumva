@@ -19,5 +19,10 @@ export default function setup(): void {
     '-f', 'lavfi', '-i', 'color=c=0x0000ff:size=640x360:rate=30:duration=4', '-f', 'lavfi', '-i', 'sine=frequency=220:sample_rate=48000:duration=4',
     '-c:v', 'libvpx', '-b:v', '500k', '-g', '30', '-c:a', 'libopus', '-shortest',
   ]);
+  // The portrait slides across the frame and is gone from 3 s on.
+  make('face.webm', [
+    '-f', 'lavfi', '-i', 'color=c=gray:size=640x360:rate=30:duration=4', '-loop', '1', '-i', fileURLToPath(new URL('./astronaut.jpg', import.meta.url)),
+    '-filter_complex', "[1]scale=320:320[a];[0][a]overlay=x='100*t':y=20:enable='lt(t,3)':shortest=1", '-c:v', 'libvpx', '-b:v', '3M', '-g', '30',
+  ]);
   make('red.png', ['-f', 'lavfi', '-i', 'color=c=red:size=400x400', '-frames:v', '1']);
 }
